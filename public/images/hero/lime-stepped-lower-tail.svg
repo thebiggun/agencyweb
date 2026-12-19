@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="213.75" height="239.062" viewBox="0 0 213.75 239.062" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Lime / stepped lower tail" filter="url(#filter0_d_0_35)">
+<use xlink:href="#stroke0_0_35" fill="#D4FF00"/>
+<use xlink:href="#stroke0_0_35" fill="#CBFF00" fill-opacity="0.85"/>
+</g>
+<defs>
+<filter id="filter0_d_0_35" x="0" y="0" width="213.75" height="239.062" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="9.14062"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.811765 0 0 0 0 1 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_35"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_35" result="shape"/>
+</filter>
+<path id="stroke0_0_35" d="M18.2812 220.781L49.2188 188.438V164.531L135 77.3438L195.469 18.2812V220.781H18.2812ZM74.5312 144.844L104.062 116.719V127.969L74.5312 157.5V144.844Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</defs>
+</svg>

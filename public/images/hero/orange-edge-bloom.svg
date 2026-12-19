@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="479.531" height="502.031" viewBox="0 0 479.531 502.031" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Orange edge bloom" filter="url(#filter0_f_0_37)">
+<ellipse cx="239.766" cy="251.016" rx="123.047" ry="134.297" fill="#F85008" fill-opacity="0.15"/>
+</g>
+<defs>
+<filter id="filter0_f_0_37" x="0" y="0" width="479.531" height="502.031" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="58.3594" result="effect1_foregroundBlur_0_37"/>
+</filter>
+</defs>
+</svg>

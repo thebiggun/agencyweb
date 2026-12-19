@@ -1,0 +1,10 @@
+<svg width="1440" height="2585" viewBox="0 0 1440 2585" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="timeline-route-path" d="M0 502C132 518 390 504 390 590C390 661 275 650 220 705C181 744 155 775 111 762C65 748 72 684 111 668C149 652 184 677 220 719C286 796 486 778 716 833C887 874 1050 889 1050 960C1050 1033 1210 1021 1210 1111C1210 1200 916 1179 710 1212C510 1244 390 1261 390 1330C390 1400 225 1381 225 1478C225 1559 512 1540 727 1586C924 1629 1050 1629 1050 1700C1050 1755 1142 1754 1192 1800C1232 1837 1266 1878 1311 1864C1356 1850 1357 1788 1315 1769C1271 1749 1232 1774 1196 1818C1130 1897 948 1916 724 1945C517 1972 390 2003 390 2070C390 2147 205 2130 205 2223C205 2307 525 2285 729 2332C899 2371 1050 2373 1050 2440C1050 2497 1240 2527 1440 2531"/>
+</defs>
+<use href="#timeline-route-path" stroke="#FF5500" stroke-width="52" stroke-opacity="0.06" stroke-linecap="round"/>
+<use href="#timeline-route-path" stroke="#FF5500" stroke-width="34" stroke-opacity="0.12" stroke-linecap="round"/>
+<use href="#timeline-route-path" stroke="#FF5500" stroke-width="20" stroke-opacity="0.22" stroke-linecap="round"/>
+<use href="#timeline-route-path" stroke="#FF5500" stroke-width="13" stroke-opacity="0.34" stroke-linecap="round"/>
+<use href="#timeline-route-path" stroke="#FF5500" stroke-width="6" stroke-linecap="round"/>
+</svg>
