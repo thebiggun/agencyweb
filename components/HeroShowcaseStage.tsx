@@ -32,7 +32,6 @@ export default function HeroShowcaseStage() {
   const robotReadyRef = useRef(false);
   const isActiveRef = useRef(true);
   const [isStageActive, setIsStageActive] = useState(true);
-  const [isStageMounted, setIsStageMounted] = useState(true);
 
   const applyProgressToDom = useCallback(
     (p: number, reducedMotion: boolean) => {
@@ -126,8 +125,9 @@ export default function HeroShowcaseStage() {
     window.addEventListener("resize", onResize, { passive: true });
 
     let observer: IntersectionObserver | null = null;
-    let mountObserver: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined") {
+      // Keep the WebGL canvas mounted once loaded to avoid context teardown,
+      // texture re-upload, and shader recompilation; pause frameloop off-screen.
       observer = new IntersectionObserver(
         ([entry]) => {
           isActiveRef.current = entry.isIntersecting;
@@ -147,19 +147,6 @@ export default function HeroShowcaseStage() {
         { rootMargin: "350px 0px" },
       );
       observer.observe(trackEl);
-
-      // Fully unmount WebGL context & textures when scrolled well past Hero + Section 2;
-      // remount seamlessly when scrolling back near them.
-      mountObserver = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) {
-            robotReadyRef.current = false;
-          }
-          setIsStageMounted(entry.isIntersecting);
-        },
-        { rootMargin: "900px 0px" },
-      );
-      mountObserver.observe(trackEl);
     }
 
     startFallbackLoop();
@@ -168,7 +155,6 @@ export default function HeroShowcaseStage() {
       mediaQuery.removeEventListener("change", onMediaChange);
       if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
       observer?.disconnect();
-      mountObserver?.disconnect();
       resizeObs?.disconnect();
       unsubLenis();
       window.removeEventListener("scroll", readScroll);
@@ -244,26 +230,24 @@ export default function HeroShowcaseStage() {
           onSelectScreen={handleSelectScreen}
         />
 
-        {/* Layer 10: Unified 3D Robot Stage (unmounted when far off-screen to free WebGL VRAM) */}
+        {/* Layer 10: Unified 3D Robot Stage (kept mounted once loaded; frameloop paused off-screen) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10"
         >
-          {isStageMounted && (
-            <RobotCanvasDynamic
-              stageRef={stageRef}
-              heroDesktopAnchorRef={heroDesktopAnchorRef}
-              heroMobileAnchorRef={heroMobileAnchorRef}
-              showcaseAnchorRef={showcaseAnchorRef}
-              targetProgressRef={targetProgressRef}
-              leadProgressRef={leadProgressRef}
-              smoothProgressRef={smoothProgressRef}
-              onProgressFrame={applyProgressToDom}
-              onReady={handleRobotReady}
-              active={isStageActive}
-              className="h-full w-full"
-            />
-          )}
+          <RobotCanvasDynamic
+            stageRef={stageRef}
+            heroDesktopAnchorRef={heroDesktopAnchorRef}
+            heroMobileAnchorRef={heroMobileAnchorRef}
+            showcaseAnchorRef={showcaseAnchorRef}
+            targetProgressRef={targetProgressRef}
+            leadProgressRef={leadProgressRef}
+            smoothProgressRef={smoothProgressRef}
+            onProgressFrame={applyProgressToDom}
+            onReady={handleRobotReady}
+            active={isStageActive}
+            className="h-full w-full"
+          />
         </div>
       </div>
     </section>

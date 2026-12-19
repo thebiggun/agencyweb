@@ -6,6 +6,7 @@ import {
   getShowcaseStageProgress,
   HERO_EXIT_END,
   HANDOFF_END,
+  isDesktopStage,
   smootherstep,
   span,
 } from "./heroShowcaseTimeline";
@@ -146,6 +147,7 @@ export default function ProjectShowcaseSection({
       );
       const { curved: s } = getShowcaseStageProgress(trackProgress);
       const nearest = Math.round(s);
+      const isDesktop = isDesktopStage();
 
       if (gridLayerRef.current) {
         gridLayerRef.current.style.opacity = enter.toFixed(4);
@@ -191,7 +193,7 @@ export default function ProjectShowcaseSection({
           enter,
           96,
           entryY * 0.7,
-          26,
+          isDesktop ? 26 : 0,
           0.02,
           reducedMotion,
         );
@@ -201,7 +203,7 @@ export default function ProjectShowcaseSection({
           enter,
           126,
           entryY,
-          38,
+          isDesktop ? 38 : 0,
           0.06,
           reducedMotion,
         );
@@ -211,7 +213,7 @@ export default function ProjectShowcaseSection({
           enter,
           104,
           entryY * 1.15,
-          22,
+          isDesktop ? 22 : 0,
           0.03,
           reducedMotion,
         );
@@ -221,7 +223,7 @@ export default function ProjectShowcaseSection({
           enter,
           88,
           entryY * 1.3,
-          18,
+          isDesktop ? 18 : 0,
           0.04,
           reducedMotion,
         );
@@ -273,7 +275,7 @@ export default function ProjectShowcaseSection({
         className="pointer-events-none absolute inset-0 z-0 opacity-0"
       >
         <div className="relative mx-auto h-full max-w-[1440px] overflow-hidden">
-          <div className="hidden lg:block">
+          <div className="hidden desk:block">
             <div className="absolute left-[72px] top-[12px] h-full w-px bg-white/5" />
             <div className="absolute left-[580px] top-[12px] h-full w-px bg-white/5" />
             <div className="absolute left-[1368px] top-[12px] h-full w-px bg-white/5" />
@@ -299,7 +301,7 @@ export default function ProjectShowcaseSection({
           <div
             ref={robotAnchorRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 top-[24px] z-0 lg:left-[28%] lg:right-[2%] lg:top-[28px]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 top-[24px] z-0 desk:left-[28%] desk:right-[2%] desk:top-[28px]"
           />
         </div>
 
@@ -308,77 +310,84 @@ export default function ProjectShowcaseSection({
           className="pointer-events-none absolute inset-0 mx-auto h-full max-w-[1440px] overflow-hidden"
         >
           {/* Floating Editorial Typography (No Boxes) with Scroll-Driven Flow */}
-          <div className="pointer-events-none relative z-20 flex h-full w-full flex-col justify-end px-6 pb-20 sm:px-10 sm:pb-24 lg:justify-center lg:px-[72px] lg:pb-12">
-            <div className="grid max-w-[430px]">
-              {SCREENS.map((screen, idx) => (
-                <div
-                  key={screen.id}
-                  ref={(el) => setScreenRef(idx, "container", el)}
-                  style={{
-                    visibility: "hidden",
-                    pointerEvents: "none",
-                  }}
-                  className="col-start-1 row-start-1 flex flex-col items-start"
-                >
+          <div className="pointer-events-none relative z-20 flex h-full w-full flex-col items-center justify-start px-5 sm:px-10 desk:items-start desk:justify-center desk:px-[72px] desk:pb-12">
+            {/* On < desk, vertically center inside the exact empty region above the bottom-grounded 3D model (~74vw tall) */}
+            <div className="flex h-[calc(100%-min(74vw,60%))] w-full items-center justify-center desk:block desk:h-auto">
+              <div className="grid w-full max-w-[clamp(340px,68vw,660px)] desk:max-w-[430px]">
+                {SCREENS.map((screen, idx) => (
                   <div
-                    ref={(el) => setScreenRef(idx, "tag", el)}
-                    style={{ opacity: 0 }}
-                    className="flex items-center gap-3 will-change-[opacity,transform]"
+                    key={screen.id}
+                    ref={(el) => setScreenRef(idx, "container", el)}
+                    style={{
+                      visibility: "hidden",
+                      pointerEvents: "none",
+                    }}
+                    className="col-start-1 row-start-1 flex flex-col items-center text-center desk:items-start desk:text-left"
                   >
-                    <span
-                      className="h-[2px] w-7"
-                      style={{ backgroundColor: screen.accent }}
-                    />
-                    <span
-                      className="font-mono text-[12px] font-medium tracking-[2px] sm:text-[13px]"
-                      style={{ color: screen.accent }}
-                    >
-                      {screen.tag}
-                    </span>
-                  </div>
-
-                  <h2
-                    ref={(el) => setScreenRef(idx, "title", el)}
-                    style={{ opacity: 0 }}
-                    className="mt-4 origin-left font-display text-[52px] leading-[0.94] tracking-[-0.015em] uppercase text-white will-change-[opacity,transform] sm:text-[68px] lg:text-[82px]"
-                  >
-                    {screen.title}
-                  </h2>
-
-                  <p
-                    ref={(el) => setScreenRef(idx, "desc", el)}
-                    style={{ opacity: 0 }}
-                    className="mt-4 max-w-[390px] text-[15px] leading-[24px] text-[#c4c4cc] will-change-[opacity,transform] sm:mt-5 sm:text-[17px] sm:leading-[27px]"
-                  >
-                    {screen.description}
-                  </p>
-
-                  {screen.ctaLabel && screen.ctaHref && (
                     <div
-                      ref={(el) => setScreenRef(idx, "cta", el)}
+                      ref={(el) => setScreenRef(idx, "tag", el)}
                       style={{ opacity: 0 }}
-                      className="mt-6 origin-left will-change-[opacity,transform] sm:mt-7"
+                      className="flex items-center justify-center gap-[clamp(10px,1.5vw,16px)] will-change-[opacity,transform] desk:justify-start desk:gap-3"
                     >
-                      <a
-                        href={screen.ctaHref}
-                        target={
-                          screen.ctaHref.startsWith("http")
-                            ? "_blank"
-                            : undefined
-                        }
-                        rel={
-                          screen.ctaHref.startsWith("http")
-                            ? "noopener noreferrer"
-                            : undefined
-                        }
-                        className="inline-flex items-center gap-2.5 rounded-full bg-[#ff5500] px-6 py-3.5 text-[12px] font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#e64d00] sm:text-[13px]"
+                      <span
+                        className="h-[2px] w-[clamp(20px,3vw,36px)] desk:w-7"
+                        style={{ backgroundColor: screen.accent }}
+                      />
+                      <span
+                        className="font-mono text-[clamp(11px,1.4vw,15px)] font-medium tracking-[2px] desk:text-[13px]"
+                        style={{ color: screen.accent }}
                       >
-                        {screen.ctaLabel}&nbsp;↗
-                      </a>
+                        {screen.tag}
+                      </span>
+                      <span
+                        className="h-[2px] w-[clamp(20px,3vw,36px)] desk:hidden"
+                        style={{ backgroundColor: screen.accent }}
+                      />
                     </div>
-                  )}
-                </div>
-              ))}
+
+                    <h2
+                      ref={(el) => setScreenRef(idx, "title", el)}
+                      style={{ opacity: 0 }}
+                      className="mt-[clamp(10px,1.6dvh,20px)] origin-center font-display text-[clamp(36px,8.5vw,76px)] leading-[0.94] tracking-[-0.015em] uppercase text-white will-change-[opacity,transform] desk:mt-4 desk:origin-left desk:text-[82px]"
+                    >
+                      {screen.title}
+                    </h2>
+
+                    <p
+                      ref={(el) => setScreenRef(idx, "desc", el)}
+                      style={{ opacity: 0 }}
+                      className="mt-[clamp(10px,1.6dvh,22px)] max-w-[clamp(320px,60vw,580px)] text-[clamp(13.5px,1.8vw,20px)] leading-[1.48] text-[#c4c4cc] will-change-[opacity,transform] desk:mt-5 desk:max-w-[390px] desk:text-[17px] desk:leading-[27px]"
+                    >
+                      {screen.description}
+                    </p>
+
+                    {screen.ctaLabel && screen.ctaHref && (
+                      <div
+                        ref={(el) => setScreenRef(idx, "cta", el)}
+                        style={{ opacity: 0 }}
+                        className="mt-[clamp(16px,2.2dvh,28px)] origin-center will-change-[opacity,transform] desk:mt-7 desk:origin-left"
+                      >
+                        <a
+                          href={screen.ctaHref}
+                          target={
+                            screen.ctaHref.startsWith("http")
+                              ? "_blank"
+                              : undefined
+                          }
+                          rel={
+                            screen.ctaHref.startsWith("http")
+                              ? "noopener noreferrer"
+                              : undefined
+                          }
+                          className="inline-flex items-center gap-2 rounded-full bg-[#ff5500] px-[clamp(20px,3vw,34px)] py-[clamp(10px,1.5vw,16px)] text-[clamp(11.5px,1.4vw,15px)] font-semibold tracking-[0.06em] uppercase text-white transition-colors hover:bg-[#e64d00] desk:gap-2.5 desk:px-6 desk:py-3.5 desk:text-[13px]"
+                        >
+                          {screen.ctaLabel}&nbsp;↗
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -386,7 +395,7 @@ export default function ProjectShowcaseSection({
           <div
             ref={controlsRef}
             style={{ opacity: 0, pointerEvents: "none" }}
-            className="absolute bottom-5 left-6 right-6 z-30 flex items-center justify-between gap-4 will-change-[opacity,transform] sm:left-10 sm:right-10 lg:bottom-6 lg:left-[72px] lg:right-[72px]"
+            className="absolute bottom-5 left-6 right-6 z-30 flex items-center justify-between gap-4 will-change-[opacity,transform] sm:left-10 sm:right-10 desk:bottom-6 desk:left-[72px] desk:right-[72px]"
           >
             <div className="flex items-center gap-2">
               {SCREENS.map((screen, idx) => (

@@ -1,12 +1,13 @@
 "use client";
 
 import { Environment, Lightformer, Preload, useGLTF } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import {
   getShowcaseStageProgress,
   HANDOFF_END,
+  isDesktopStage,
   smootherstep,
   span,
   stepCascadeDamper,
@@ -49,9 +50,9 @@ const HERO_MOBILE_POSE: PosePreset = {
   rotationY: -0.35,
   rotationX: -0.02,
   fov: 35,
-  padding: 1.06,
-  verticalBias: 0.07,
-  horizontalBias: 0,
+  padding: 0.94,
+  verticalBias: 0.01,
+  horizontalBias: -0.055,
 };
 
 const SHOWCASE_POSE: PosePreset = {
@@ -322,6 +323,7 @@ function ScrollRobotRig({
   const reducedMotionRef = useRef(false);
   const timeRef = useRef(0);
   const readyNotifiedRef = useRef(false);
+  const { gl } = useThree();
   const { scene } = useGLTF(MODEL_PATH, DRACO_PATH);
 
   useEffect(() => {
@@ -392,6 +394,7 @@ function ScrollRobotRig({
     let cancelled = false;
     const loadedTextures: THREE.Texture[] = [];
     const loader = new THREE.TextureLoader();
+    const maxAnisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
 
     Object.entries(SCREEN_TEXTURES).forEach(([idxStr, entry]) => {
       const idx = Number(idxStr);
@@ -406,7 +409,7 @@ function ScrollRobotRig({
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
         tex.generateMipmaps = true;
-        tex.anisotropy = 8;
+        tex.anisotropy = maxAnisotropy;
         tex.needsUpdate = true;
         loadedTextures.push(tex);
 
@@ -428,7 +431,7 @@ function ScrollRobotRig({
         mat.dispose();
       }
     };
-  }, [robotMaterials, materialUniforms]);
+  }, [gl, robotMaterials, materialUniforms]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -438,17 +441,35 @@ function ScrollRobotRig({
 
     const onMediaChange = (e: MediaQueryListEvent) => {
       reducedMotionRef.current = e.matches;
-      if (e.matches) {
-        pointerTargetRef.current = { x: 0, y: 0 };
-        pointerSmoothRef.current = { x: 0, y: 0 };
-      }
+    };
+
+    const updatePointerFromClient = (clientX: number, clientY: number) => {
+      if (!activeRef.current || !isDesktopStage()) return;
+      const nx = THREE.MathUtils.clamp(
+        (clientX / Math.max(1, window.innerWidth)) * 2 - 1,
+        -1,
+        1,
+      );
+      const ny = THREE.MathUtils.clamp(
+        (clientY / Math.max(1, window.innerHeight)) * 2 - 1,
+        -1,
+        1,
+      );
+      pointerTargetRef.current = { x: nx, y: ny };
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (reducedMotionRef.current || !activeRef.current) return;
-      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-      pointerTargetRef.current = { x: nx, y: ny };
+      // Ignore pure touch drags on non-hover devices so mobile scrolling isn't tugged
+      if (e.pointerType === "touch") return;
+      updatePointerFromClient(e.clientX, e.clientY);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      updatePointerFromClient(e.clientX, e.clientY);
+    };
+
+    const resetPointer = () => {
+      pointerTargetRef.current = { x: 0, y: 0 };
     };
 
     const markLayoutDirty = () => {
@@ -457,6 +478,9 @@ function ScrollRobotRig({
 
     mediaQuery.addEventListener("change", onMediaChange);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    document.addEventListener("mouseleave", resetPointer);
+    window.addEventListener("blur", resetPointer);
     window.addEventListener("resize", markLayoutDirty, { passive: true });
 
     let resizeObserver: ResizeObserver | null = null;
@@ -468,12 +492,17 @@ function ScrollRobotRig({
     return () => {
       mediaQuery.removeEventListener("change", onMediaChange);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseleave", resetPointer);
+      window.removeEventListener("blur", resetPointer);
       window.removeEventListener("resize", markLayoutDirty);
       resizeObserver?.disconnect();
     };
   }, [stageRef]);
 
   useEffect(() => {
+    cachedAnchorsRef.current = null;
+    layoutDirtyRef.current = true;
     if (!readyNotifiedRef.current) {
       readyNotifiedRef.current = true;
       onReady?.();
@@ -486,21 +515,19 @@ function ScrollRobotRig({
     if (size.width <= 0 || size.height <= 0) return;
 
     const prevAnchors = cachedAnchorsRef.current;
+    const isDesktop = isDesktopStage();
     let anchorsJustMeasured = false;
 
-    // Measure static layout anchors only on mount / resize — zero scroll-time DOM reads
+    // Measure static layout anchors only on mount / resize / breakpoint flip — zero scroll-time DOM reads
     if (
       layoutDirtyRef.current ||
       !prevAnchors ||
+      prevAnchors.isDesktop !== isDesktop ||
       prevAnchors.width !== size.width ||
       prevAnchors.height !== size.height
     ) {
       const stageEl = stageRef.current;
       const showcaseEl = showcaseAnchorRef.current;
-      const isDesktop =
-        typeof window !== "undefined"
-          ? window.innerWidth >= 1024
-          : size.width >= 1024;
       const heroEl = isDesktop
         ? heroDesktopAnchorRef.current
         : heroMobileAnchorRef.current;
@@ -687,20 +714,26 @@ function ScrollRobotRig({
       );
     }
 
-    const activeParallax = !reducedMotionRef.current;
-    const parallaxStep = reducedMotionRef.current
-      ? 1
-      : 1 - Math.pow(1 - 0.14, dt * 60);
-    pointerSmoothRef.current.x +=
-      ((activeParallax ? pointerTargetRef.current.x : 0) -
-        pointerSmoothRef.current.x) *
-      parallaxStep;
-    pointerSmoothRef.current.y +=
-      ((activeParallax ? pointerTargetRef.current.y : 0) -
-        pointerSmoothRef.current.y) *
-      parallaxStep;
+    // Desktop-only cursor parallax (disabled on mobile & tablet < 1024px)
+    if (anchors.isDesktop) {
+      const parallaxStep = 1 - Math.pow(1 - 0.12, dt * 60);
+      pointerSmoothRef.current.x +=
+        (pointerTargetRef.current.x - pointerSmoothRef.current.x) *
+        parallaxStep;
+      pointerSmoothRef.current.y +=
+        (pointerTargetRef.current.y - pointerSmoothRef.current.y) *
+        parallaxStep;
+    } else {
+      pointerTargetRef.current.x = 0;
+      pointerTargetRef.current.y = 0;
+      pointerSmoothRef.current.x = 0;
+      pointerSmoothRef.current.y = 0;
+    }
 
-    const parallaxScale = THREE.MathUtils.lerp(1, 0.12, h);
+    const px = pointerSmoothRef.current.x;
+    const py = pointerSmoothRef.current.y;
+    // Strong interactive response in Section 1, bold yet readable response in Section 2
+    const parallaxScale = THREE.MathUtils.lerp(1, 0.78, h);
 
     for (let i = 0; i < 4; i++) {
       const grp = robotGroupsRef.current[i];
@@ -710,12 +743,16 @@ function ScrollRobotRig({
       grp.visible = isVisible;
       if (!isVisible) continue;
 
-      grp.position.set(0, 0, -radius);
+      grp.position.set(
+        px * 0.095 * parallaxScale,
+        -py * 0.052 * parallaxScale,
+        -radius,
+      );
       grp.rotation.y =
         (i === 0 ? heroRotY : SHOWCASE_POSE.rotationY) +
-        pointerSmoothRef.current.x * 0.09 * parallaxScale;
-      grp.rotation.x =
-        poseRotX + pointerSmoothRef.current.y * 0.04 * parallaxScale;
+        px * 0.36 * parallaxScale;
+      grp.rotation.x = poseRotX + py * 0.17 * parallaxScale;
+      grp.rotation.z = -px * 0.045 * parallaxScale;
     }
   });
 
@@ -781,10 +818,22 @@ export default function RobotScene(props: RobotSceneProps) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
 
+  const contextLostCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      contextLostCleanupRef.current?.();
+      contextLostCleanupRef.current = null;
+    };
+  }, []);
+
   const isActive = (props.active ?? true) && isDocumentVisible;
 
   return (
-    <div className={`pointer-events-none ${props.className ?? "h-full w-full"}`}>
+    <div
+      className={`pointer-events-none ${props.className ?? "h-full w-full"}`}
+      style={{ visibility: isActive ? "visible" : "hidden" }}
+    >
       <Canvas
         dpr={[1, 1.5]}
         frameloop={isActive ? "always" : "never"}
@@ -793,7 +842,23 @@ export default function RobotScene(props: RobotSceneProps) {
         gl={{
           alpha: true,
           antialias: true,
-          powerPreference: "high-performance",
+          powerPreference: "default",
+          preserveDrawingBuffer: false,
+        }}
+        onCreated={({ gl }) => {
+          const domElement = gl.domElement;
+          const onContextLost = (e: Event) => {
+            e.preventDefault();
+          };
+          domElement.addEventListener("webglcontextlost", onContextLost, false);
+          contextLostCleanupRef.current?.();
+          contextLostCleanupRef.current = () => {
+            domElement.removeEventListener(
+              "webglcontextlost",
+              onContextLost,
+              false,
+            );
+          };
         }}
       >
         {/* Neutral symmetric studio reflections */}

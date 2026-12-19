@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant desk (@media (min-width: 1024px) and (orientation: landscape));
+
 :root {
   --bg-canvas: #0b0b0b;
   --bg-surface: #161618;

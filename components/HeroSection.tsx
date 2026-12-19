@@ -47,7 +47,6 @@ export default function HeroSection({
   const limeNotchRef = useRef<HTMLDivElement>(null);
   const subheadRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const mobileFrameRef = useRef<HTMLDivElement>(null);
 
   const applyProgress = useCallback((p: number, reducedMotion: boolean) => {
     const glide = smootherstep(span(p, 0, HERO_EXIT_END));
@@ -188,13 +187,6 @@ export default function HeroSection({
         ? "none"
         : `translate3d(0, ${(earlyGlide * 36).toFixed(1)}px, 0)`;
     }
-    if (mobileFrameRef.current) {
-      const a = 1 - smootherstep(span(p, 0.02, 0.21));
-      mobileFrameRef.current.style.opacity = String(a);
-      mobileFrameRef.current.style.transform = reducedMotion
-        ? "none"
-        : `scale(${(1 - earlyGlide * 0.06).toFixed(4)})`;
-    }
   }, []);
 
   useImperativeHandle(
@@ -216,7 +208,7 @@ export default function HeroSection({
         <div
           ref={gridRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden lg:block"
+          className="pointer-events-none absolute inset-0 hidden desk:block"
         >
           <div className="absolute left-[72px] top-0 h-full w-px bg-white/5" />
           <div className="absolute left-[580px] top-0 h-full w-px bg-white/5" />
@@ -233,7 +225,7 @@ export default function HeroSection({
         {/* Hero Backdrop SVGs (Desktop) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block"
+          className="pointer-events-none absolute inset-0 hidden overflow-hidden desk:block"
         >
           <div
             ref={glowPrimaryRef}
@@ -364,111 +356,113 @@ export default function HeroSection({
         <div
           ref={desktopRobotAnchorRef}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 top-[14px] z-10 hidden lg:left-[45%] lg:right-0 lg:block"
+          className="pointer-events-none absolute bottom-0 top-[14px] z-10 hidden desk:left-[45%] desk:right-0 desk:block"
         />
 
         {/* Hero Foreground Content */}
         <div
           ref={contentLayerRef}
-          className="pointer-events-auto relative z-20 flex h-full flex-col justify-between px-6 pb-5 pt-4 sm:px-10 sm:pb-6 sm:pt-6 lg:pointer-events-none lg:flex lg:flex-col lg:justify-center lg:px-0 lg:pb-0 lg:pt-0"
+          className="pointer-events-auto relative z-20 flex h-full flex-col justify-between desk:pointer-events-none desk:justify-center"
         >
-          <div className="relative lg:ml-[72px] lg:w-[660px]">
-            {/* Headline Top Accent */}
-            <div
-              ref={topBarRef}
-              className="mb-2.5 h-[5px] w-[84px] bg-[#ff5500] will-change-transform sm:mb-3 sm:h-[6px] sm:w-[96px] lg:mb-0 lg:ml-[4px]"
-            />
-
-            {/* Meta / Agency Tag */}
-            <div
-              ref={metaRef}
-              className="mb-3 flex flex-col gap-1 will-change-transform sm:mb-4 lg:absolute lg:left-[508px] lg:top-[32px] lg:mb-0"
-            >
-              <div className="flex items-start gap-1">
-                <div className="h-[4px] w-[18px] bg-[#a1a1aa]" />
-                <div className="h-[4px] w-[6px] bg-[#666673]" />
-              </div>
-              <div className="font-mono text-[10px] leading-[14px] tracking-[0.04em] text-[#a1a1aa]">
-                <p>INDEPENDENT WEB DEV</p>
-                <p>AND SEO // 2026</p>
-              </div>
-            </div>
-
-            {/* Hero Headline */}
-            <div className="relative lg:mt-[4px]">
-              <h1 className="font-display text-[clamp(44px,11.5vw,82px)] leading-[0.95] tracking-[-0.01em] uppercase lg:text-[clamp(88px,13.5dvh,132px)] lg:leading-[0.97]">
-                <span
-                  ref={line1Ref}
-                  className="block text-white will-change-transform"
-                >
-                  WE COOK
-                </span>
-                <span
-                  ref={line2Ref}
-                  className="block text-[#ff5500] will-change-transform"
-                >
-                  DIGITAL
-                </span>
-                <span
-                  ref={line3Ref}
-                  className="block text-white will-change-transform"
-                >
-                  EXPERIENCES.
-                </span>
-              </h1>
-              {/* Lime Accent Notch under "WE COOK" */}
+          <div className="flex flex-1 flex-col justify-center px-[clamp(20px,5vw,64px)] py-[clamp(10px,1.8dvh,28px)] desk:block desk:flex-none desk:px-0 desk:py-0">
+            <div className="relative desk:ml-[72px] desk:w-[660px]">
+              {/* Headline Top Accent */}
               <div
-                ref={limeNotchRef}
-                className="mt-1.5 h-[5px] w-[56px] bg-[#d4ff00] will-change-transform sm:mt-2 sm:h-[6px] sm:w-[64px] lg:absolute lg:left-[376px] lg:top-[min(122px,13.2dvh)] lg:mt-0"
+                ref={topBarRef}
+                className="mb-[clamp(8px,1.4dvh,16px)] h-[clamp(5px,0.7vw,8px)] w-[clamp(72px,13vw,124px)] bg-[#ff5500] will-change-transform desk:mb-0 desk:ml-[4px] desk:h-[6px] desk:w-[96px]"
               />
-            </div>
 
-            {/* Hero Subheadline */}
-            <p
-              ref={subheadRef}
-              className="mt-3 max-w-[421px] text-[15px] leading-[22px] text-[#a1a1aa] will-change-transform sm:mt-5 sm:text-[17px] sm:leading-[26px] lg:mt-[34px] lg:ml-[2px]"
-            >
-              We design, develop and optimise digital experiences that turn
-              ambitious ideas into business growth.
-            </p>
+              {/* Headline + Vertical Meta Tag Row (Mobile/Tablet) */}
+              <div className="flex items-stretch justify-between gap-[clamp(8px,2vw,24px)] desk:mt-[4px] desk:block">
+                {/* Hero Headline */}
+                <div className="relative min-w-0 flex-1">
+                  <h1 className="font-display text-[clamp(38px,10.8vw,116px)] leading-[0.95] tracking-[-0.01em] uppercase desk:text-[clamp(88px,13.5dvh,132px)] desk:leading-[0.97]">
+                    <span
+                      ref={line1Ref}
+                      className="block text-white will-change-transform"
+                    >
+                      WE COOK
+                    </span>
+                    <span
+                      ref={line2Ref}
+                      className="block text-[#ff5500] will-change-transform"
+                    >
+                      DIGITAL
+                    </span>
+                    <span
+                      ref={line3Ref}
+                      className="block text-white will-change-transform"
+                    >
+                      EXPERIENCES.
+                    </span>
+                  </h1>
+                  {/* Lime Accent Notch under "WE COOK" */}
+                  <div
+                    ref={limeNotchRef}
+                    className="mt-[clamp(6px,1dvh,14px)] h-[clamp(5px,0.7vw,8px)] w-[clamp(50px,8.5vw,92px)] bg-[#d4ff00] will-change-transform desk:absolute desk:left-[376px] desk:top-[min(122px,13.2dvh)] desk:mt-0 desk:h-[6px] desk:w-[64px]"
+                  />
+                </div>
 
-            {/* Hero CTAs */}
-            <div
-              ref={ctaRef}
-              className="pointer-events-auto mt-4 flex flex-wrap items-center gap-3 will-change-transform sm:mt-6 sm:gap-4 lg:mt-[28px] lg:ml-[2px]"
-            >
-              <a
-                href="#contact"
-                className="inline-flex items-center rounded-full bg-[#ff5500] px-5 py-3 text-[12px] font-semibold tracking-[0.04em] text-white transition-colors hover:bg-[#e64d00] sm:px-6 sm:py-3.5 sm:text-[13px]"
+                {/* Meta / Agency Tag: rotated 90° CCW beside headline on < desk */}
+                <div
+                  ref={metaRef}
+                  className="flex shrink-0 flex-col items-end justify-start gap-1.5 self-center [writing-mode:vertical-rl] rotate-180 will-change-transform desk:absolute desk:left-[508px] desk:top-[32px] desk:items-start desk:gap-1 desk:self-auto desk:[writing-mode:horizontal-tb] desk:rotate-0"
+                >
+                  <div className="flex items-start gap-1">
+                    <div className="h-[clamp(16px,2.2vw,24px)] w-[clamp(4px,0.55vw,6px)] bg-[#a1a1aa] desk:h-[4px] desk:w-[18px]" />
+                    <div className="h-[clamp(6px,0.8vw,9px)] w-[clamp(4px,0.55vw,6px)] bg-[#666673] desk:h-[4px] desk:w-[6px]" />
+                  </div>
+                  <div className="font-mono text-[clamp(9.5px,1.25vw,13px)] leading-[1.35] tracking-[0.06em] text-[#a1a1aa] whitespace-nowrap desk:text-[10px] desk:leading-[14px] desk:tracking-[0.04em]">
+                    <p>INDEPENDENT WEB DEV</p>
+                    <p>AND SEO // 2026</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Hero Subheadline */}
+              <p
+                ref={subheadRef}
+                className="mt-[clamp(10px,2dvh,28px)] max-w-[clamp(340px,62vw,680px)] text-[clamp(14px,2vw,21px)] leading-[1.45] text-[#a1a1aa] will-change-transform desk:ml-[2px] desk:mt-[34px] desk:max-w-[421px] desk:text-[17px] desk:leading-[26px]"
               >
-                BUILD WITH US&nbsp;&nbsp;↗
-              </a>
-              <a
-                href="#work"
-                onClick={(e) => {
-                  if (onExploreWorkClick) {
-                    e.preventDefault();
-                    onExploreWorkClick();
-                  }
-                }}
-                className="inline-flex items-center rounded-full border border-[#2a2a2e] bg-[#161618] px-5 py-3 text-[12px] font-semibold tracking-[0.04em] text-white transition-colors hover:border-white/30 sm:px-6 sm:py-3.5 sm:text-[13px]"
+                We design, develop and optimise digital experiences that turn
+                ambitious ideas into business growth.
+              </p>
+
+              {/* Hero CTAs */}
+              <div
+                ref={ctaRef}
+                className="pointer-events-auto mt-[clamp(12px,2.2dvh,30px)] flex flex-nowrap items-center gap-[clamp(8px,2vw,20px)] will-change-transform desk:ml-[2px] desk:mt-[28px] desk:gap-4"
               >
-                EXPLORE OUR WORK&nbsp;&nbsp;↓
-              </a>
+                <a
+                  href="#contact"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff5500] px-[clamp(12px,2.8vw,32px)] py-[clamp(10px,1.5vw,17px)] text-[clamp(11px,1.5vw,15px)] font-semibold tracking-[0.03em] text-white transition-colors hover:bg-[#e64d00] sm:flex-none sm:gap-2 desk:px-6 desk:py-3.5 desk:text-[13px] desk:tracking-[0.04em]"
+                >
+                  <span>BUILD WITH US</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  href="#work"
+                  onClick={(e) => {
+                    if (onExploreWorkClick) {
+                      e.preventDefault();
+                      onExploreWorkClick();
+                    }
+                  }}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#2a2a2e] bg-[#161618] px-[clamp(12px,2.8vw,32px)] py-[clamp(10px,1.5vw,17px)] text-[clamp(11px,1.5vw,15px)] font-semibold tracking-[0.03em] text-white transition-colors hover:border-white/30 sm:flex-none sm:gap-2 desk:px-6 desk:py-3.5 desk:text-[13px] desk:tracking-[0.04em]"
+                >
+                  <span>EXPLORE OUR WORK</span>
+                  <span aria-hidden="true">↓</span>
+                </a>
+              </div>
             </div>
           </div>
 
-          {/* Mobile / Tablet 3D Model Frame & Static Anchor */}
-          <div className="relative mt-3 min-h-[180px] flex-1 lg:hidden">
-            <div
-              ref={mobileFrameRef}
-              aria-hidden="true"
-              className="absolute inset-0 rounded-lg border border-white/10 bg-[#ff5500]/90 will-change-transform"
-            />
+          {/* Mobile / Tablet 3D Model Anchor (full-bleed, flush to bottom) */}
+          <div className="relative h-[min(76vw,50%)] w-full shrink-0 desk:hidden">
             <div
               ref={mobileRobotAnchorRef}
               aria-hidden="true"
-              className="pointer-events-none relative h-full w-full"
+              className="pointer-events-none h-full w-full"
             />
           </div>
         </div>

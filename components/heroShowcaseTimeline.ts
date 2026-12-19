@@ -1,4 +1,13 @@
 export const NAV_HEIGHT = 64;
+
+/**
+ * Matches Tailwind `@custom-variant desk` (`min-width: 1024px` and landscape).
+ * Keeps portrait iPad Pro 13" (1024×1366 / 1032×1376) on the tablet/mobile layout.
+ */
+export function isDesktopStage(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.innerWidth >= 1024 && window.innerWidth >= window.innerHeight;
+}
 export const HERO_EXIT_END = 0.25;
 export const HANDOFF_END = 0.32;
 export const SHOWCASE_START = 0.32;
